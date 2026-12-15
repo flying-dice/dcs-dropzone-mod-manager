@@ -1,6 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { SettingsService } from '../services/settings.service'
-import { DEFAULT_REGISTRY_URL } from '../../lib/registry'
+import {
+  DEFAULT_REGISTRY_SOURCE,
+  DEFAULT_REGISTRY_URL,
+  REGISTRY_SOURCE_SETTING,
+  RegistrySource
+} from '../../lib/registry'
 import { ConfigService } from '@nestjs/config'
 import { join } from 'node:path'
 import { MainConfig } from '../config'
@@ -31,6 +36,16 @@ export class SettingsManager {
 
   async getDefaultRegistryUrl(): Promise<string> {
     return DEFAULT_REGISTRY_URL
+  }
+
+  /**
+   * Which registry source to use: the hosted API (default) or the GitHub
+   * repository files. Stored as a normal config setting so the renderer can
+   * toggle it with the existing config procedures.
+   */
+  async getRegistrySource(): Promise<RegistrySource> {
+    const value = (await this.settingsService.getSettingValue(REGISTRY_SOURCE_SETTING))?.value
+    return value === 'github' || value === 'dcs' ? value : DEFAULT_REGISTRY_SOURCE
   }
 
   /**

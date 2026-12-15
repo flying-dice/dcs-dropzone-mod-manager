@@ -11,7 +11,10 @@ describe('sevenzip', () => {
   const archivePath = join(__dirname, '__tests__', './hello-world.zip')
 
   let result: string
-  const onProgress = vi.fn()
+  const progressCalls: { progress: number; summary?: string }[] = []
+  const onProgress = vi.fn((value: { progress: number; summary?: string }) => {
+    progressCalls.push(value)
+  })
 
   beforeAll(async () => {
     await mkdir(dest, { recursive: true })
@@ -33,9 +36,7 @@ describe('sevenzip', () => {
   })
 
   it('should call onProgress', () => {
-    expect(onProgress).toHaveBeenCalled()
-    expect(onProgress).toHaveBeenCalledWith({
-      progress: expect.any(Number)
-    })
+    expect(progressCalls.length).toBeGreaterThan(0)
+    expect(progressCalls[0]).toHaveProperty('progress', expect.any(Number))
   })
 })

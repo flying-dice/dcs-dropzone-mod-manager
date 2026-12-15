@@ -12,6 +12,8 @@ import registryIndex from '../__stubs__/index.json'
 import modIndex from '../__stubs__/example-mod/index.json'
 import { Logger } from '@nestjs/common'
 import { DEFAULT_REGISTRY_URL } from '../../lib/registry'
+import { GithubRegistryService } from './github-registry.service'
+import { DcsUserFilesService } from './dcs-user-files.service'
 
 vi.mock('@aptabase/electron/main')
 vi.mock('electron')
@@ -33,7 +35,13 @@ function bootstrap() {
       }),
       MongooseModule.forFeature([{ name: Config.name, schema: ConfigSchema }])
     ],
-    providers: [RegistryService, SettingsManager, SettingsService]
+    providers: [
+      RegistryService,
+      SettingsManager,
+      SettingsService,
+      GithubRegistryService,
+      DcsUserFilesService
+    ]
   })
     .setLogger(new Logger())
     .compile()

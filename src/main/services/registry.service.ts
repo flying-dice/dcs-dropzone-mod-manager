@@ -7,6 +7,8 @@ import {
   EntryIndexVersionsItem,
   RegistryIndex
 } from '../../lib/types'
+import { GithubRegistryService } from './github-registry.service'
+import { DcsUserFilesService } from './dcs-user-files.service'
 
 @Injectable()
 export class RegistryService {
@@ -15,13 +17,38 @@ export class RegistryService {
   @Inject()
   protected settingsManager: SettingsManager
 
+  @Inject()
+  protected githubRegistryService: GithubRegistryService
+
+  @Inject()
+  protected dcsUserFilesService: DcsUserFilesService
+
   async getRegistryIndex(): Promise<RegistryIndex> {
+    const source = await this.settingsManager.getRegistrySource()
+    if (source === 'github') {
+      this.logger.debug('Using GitHub registry source for index')
+      return this.githubRegistryService.getRegistryIndex()
+    }
+    if (source === 'dcs') {
+      this.logger.debug('Using DCS User Files registry source for index')
+      return this.dcsUserFilesService.getRegistryIndex()
+    }
     const baseURL = await this.settingsManager.getRegistryUrl()
     const { data } = await getRegistryIndex({ baseURL })
     return data
   }
 
   async getRegistryEntryIndex(modId: string): Promise<EntryIndexHydrated> {
+    const source = await this.settingsManager.getRegistrySource()
+    if (source === 'github') {
+      this.logger.debug(`Using GitHub registry source for entry ${modId}`)
+      return this.githubRegistryService.getRegistryEntryIndex(modId)
+    }
+    if (source === 'dcs') {
+      this.logger.debug(`Using DCS User Files registry source for entry ${modId}`)
+      return this.dcsUserFilesService.getRegistryEntryIndex(modId)
+    }
+
     const baseURL = await this.settingsManager.getRegistryUrl()
     const { data } = await getRegistryEntry(modId, { baseURL })
     const hydratedData = data as EntryIndexHydrated

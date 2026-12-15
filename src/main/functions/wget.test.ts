@@ -12,7 +12,10 @@ describe('wget', () => {
   const file = 'wget.exe'
 
   let result: string
-  const onProgress = vi.fn()
+  const progressCalls: { progress: number; summary?: string }[] = []
+  const onProgress = vi.fn((value: { progress: number; summary?: string }) => {
+    progressCalls.push(value)
+  })
 
   beforeAll(async () => {
     await mkdir(dest, { recursive: true })
@@ -34,9 +37,7 @@ describe('wget', () => {
   })
 
   it('should call onProgress', () => {
-    expect(onProgress).toHaveBeenCalled()
-    expect(onProgress).toHaveBeenCalledWith({
-      progress: expect.any(Number)
-    })
+    expect(progressCalls.length).toBeGreaterThan(0)
+    expect(progressCalls[0]).toHaveProperty('progress', expect.any(Number))
   })
 })
