@@ -1,5 +1,5 @@
 import { Button, Group, Stack, TextInput } from '@mantine/core'
-import { useForm, zodResolver } from '@mantine/form'
+import { useForm } from '@mantine/form'
 import React from 'react'
 import useSWR from 'swr'
 import { z } from 'zod'
@@ -30,7 +30,16 @@ export const RegistryForm: React.FC<RegistryFormProps> = ({
   )
   const form = useForm<RegistryFormValues>({
     initialValues,
-    validate: zodResolver(RegistryFormSchema),
+    validate: (values) => {
+      const result = RegistryFormSchema.safeParse(values)
+      if (result.success) return {}
+      const errors: Record<string, string> = {}
+      for (const issue of result.error.issues) {
+        const key = issue.path[0]
+        if (typeof key === 'string' && !errors[key]) errors[key] = issue.message
+      }
+      return errors
+    },
     validateInputOnBlur: true
   })
 

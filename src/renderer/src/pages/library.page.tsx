@@ -9,6 +9,7 @@ import { RegistryEntryCard } from '../components/registry-entry-card'
 import { useFuse } from '../hooks/useFuse'
 import { useRegistryIndex } from '../hooks/useRegistryIndex'
 import { useSubscriptions } from '../hooks/useSubscriptions'
+import { describeRegistryError, registryBaseUrl } from '../utils/registry-error'
 
 export const LibraryPage: React.FC = () => {
   const registry = useRegistryIndex()
@@ -32,9 +33,12 @@ export const LibraryPage: React.FC = () => {
       />
 
       {registry.index.error ? (
-        <Alert icon={<VscWarning />} color={'red'} title={'Failed to get library content'}>
+        <Alert icon={<VscWarning />} color={'red'} title={'Library temporarily unavailable'}>
           <Stack gap={0}>
-            <Text>An error occurred while fetching the library content from the registry.</Text>
+            <Text>{describeRegistryError(registry.index.error)}</Text>
+            <Text size={'sm'} c={'dimmed'}>
+              Registry: {registryBaseUrl(registry.index.error)}
+            </Text>
             <Collapsible
               labels={{ expand: 'Details', collapse: 'Details' }}
               _props={{ button: { color: 'default' } }}

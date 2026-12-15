@@ -35,6 +35,7 @@ import { showNotification } from '@mantine/notifications'
 import { useAsync } from 'react-use'
 import { client } from '@renderer/client'
 import { chunks } from '@renderer/utils/arrays'
+import { describeRegistryError } from '@renderer/utils/registry-error'
 
 export const RegistryEntryPage: React.FC = () => {
   const navigate = useNavigate()
@@ -55,13 +56,20 @@ export const RegistryEntryPage: React.FC = () => {
 
   return (
     <>
-      {index.error && <Alert color={'red'}>{index.error.message}</Alert>}
       <LoadingOverlay visible={index.isLoading} />
-      {typeof index.data !== 'string' && typeof index.data !== 'undefined' && (
-        <_RegistryEntryPage entry={index.data} />
-      )}
-      {!index.isLoading && index.error && (
-        <Alert color={'red'}>Registry Entry with ID {id} not found</Alert>
+      {index.error ? (
+        <Alert color={'red'} title={'Library temporarily unavailable'}>
+          {describeRegistryError(index.error)}
+        </Alert>
+      ) : (
+        <>
+          {typeof index.data !== 'string' && typeof index.data !== 'undefined' && (
+            <_RegistryEntryPage entry={index.data} />
+          )}
+          {!index.isLoading && typeof index.data === 'string' && (
+            <Alert color={'red'}>Registry Entry with ID {id} not found</Alert>
+          )}
+        </>
       )}
     </>
   )
@@ -87,6 +95,38 @@ export const _RegistryEntryPage: React.FC<RegistryEntryPageProps> = ({ entry }) 
         </Anchor>
         <Anchor size={'sm'}>{entry.name}</Anchor>
       </Breadcrumbs>
+
+      {/* Primary actions: download the files or enable the mod in-game. */}
+      <Group gap={'sm'} pb={'md'}>
+        <Button
+          size={'sm'}
+          loading={registrySubscriber.isDownloading}
+          disabled={registrySubscriber.isEnabled || entry.versions.length === 0}
+          onClick={() => registrySubscriber.useMod()}
+          leftSection={<VscCheck />}
+        >
+          {registrySubscriber.isEnabled
+            ? 'In use'
+            : registrySubscriber.isSubscribed
+              ? 'Use this mod'
+              : 'Download & use this mod'}
+        </Button>
+        <Button
+          size={'sm'}
+          variant={'default'}
+          loading={registrySubscriber.isDownloading}
+          disabled={registrySubscriber.isSubscribed || entry.versions.length === 0}
+          onClick={() => registrySubscriber.download()}
+        >
+          Download only
+        </Button>
+        {registrySubscriber.isDownloading && (
+          <Badge color={'blue'} variant={'light'}>
+            Downloading… {Math.round(registrySubscriber.subscription?.state.progress ?? 0)}%
+          </Badge>
+        )}
+      </Group>
+
       <TypographyStylesProvider className={'readme'} pr={300} pb={'xl'}>
         <div
           dangerouslySetInnerHTML={{

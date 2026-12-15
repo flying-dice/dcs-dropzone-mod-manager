@@ -27,6 +27,8 @@ import { MainWindow } from './windows/main.window'
 import { WindowSetting, WindowSettingSchema } from './schemas/window-setting'
 import { MissionScriptingManager } from './manager/mission-scripting.manager'
 import { DcsMissionScriptingService } from './services/dcs-mission-scripting.service'
+import { GithubRegistryService } from './services/github-registry.service'
+import { DcsUserFilesService } from './services/dcs-user-files.service'
 
 @Module({
   imports: [
@@ -49,7 +51,9 @@ import { DcsMissionScriptingService } from './services/dcs-mission-scripting.ser
     ])
   ],
   providers: [
+    DcsUserFilesService,
     FsService,
+    GithubRegistryService,
     LifecycleManager,
     MainWindow,
     MissionScriptingManager,

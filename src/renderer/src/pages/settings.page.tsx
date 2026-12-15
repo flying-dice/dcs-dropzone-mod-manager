@@ -1,8 +1,8 @@
-import { ActionIcon, Alert, Anchor, Stack, Text, TextInput } from '@mantine/core'
+import { ActionIcon, Alert, Anchor, SegmentedControl, Stack, Text, TextInput } from '@mantine/core'
 import { closeAllModals, openModal } from '@mantine/modals'
 import { isEmpty } from 'lodash'
 import React from 'react'
-import useSWR from 'swr'
+import useSWR, { useSWRConfig } from 'swr'
 import { client } from '../client'
 import { SettingEntry } from '../container/setting-entry'
 import { RegistryForm } from '../forms/registry.form'
@@ -58,6 +58,56 @@ export function MissionScriptingConfig() {
             </Text>
           </Alert>
         )}
+    </Stack>
+  )
+}
+
+/**
+ * Selects which mod source the Library reads from. All three run in parallel —
+ * switch any time; the choice is persisted as a normal config setting and
+ * applies everywhere the registry is used (Library, mod pages, downloads).
+ */
+const RegistrySourceSwitch: React.FC = () => {
+  const registrySource = useConfig('registrySource')
+  const { mutate } = useSWRConfig()
+  const source = registrySource.value.data?.value || 'api'
+
+  const handleChange = async (value: string) => {
+    try {
+      if (value === 'api') {
+        await registrySource.clear()
+      } else {
+        await registrySource.set(value)
+      }
+      // Re-fetch the library so the new source takes effect immediately.
+      await mutate((key) => typeof key === 'string' && key.startsWith('registry/'))
+    } catch (e) {
+      showErrorNotification(e)
+    }
+  }
+
+  return (
+    <Stack gap={4}>
+      <Text size={'sm'} fw={500}>
+        Mod source
+      </Text>
+      <SegmentedControl
+        value={source}
+        onChange={handleChange}
+        disabled={registrySource.value.isLoading}
+        data={[
+          { label: 'Registry', value: 'api' },
+          { label: 'GitHub', value: 'github' },
+          { label: 'DCS User Files', value: 'dcs' }
+        ]}
+      />
+      <Text size={'xs'} c={'dimmed'}>
+        {source === 'dcs'
+          ? 'Browsing community files from files.digitalcombatsimulator.com. "Use this mod" downloads and unpacks the archive into your DCS mods folder.'
+          : source === 'github'
+            ? 'Reading mods directly from the GitHub registry. The registry URL above is ignored.'
+            : 'Using the official registry URL above.'}
+      </Text>
     </Stack>
   )
 }
@@ -123,6 +173,8 @@ const Configurables: React.FC = () => {
           })
         }
       />
+
+      <RegistrySourceSwitch />
     </Stack>
   )
 }
